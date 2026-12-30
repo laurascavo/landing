@@ -25,5 +25,6 @@ const GRUPOS = [
     ],
   },
   { id: "editorial", nombre: "editorial" },
+  { id: "still-life", nombre: "still life" },
   { id: "adv", nombre: "Adv." },
 ];
