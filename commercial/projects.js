@@ -8,6 +8,7 @@ const GRUPOS = [
   {
     titulo: "fashion Brands",
     proyectos: [
+      { id: "voodoo", nombre: "Voodoo" },
       { id: "converse", nombre: "Converse", tipo: "product" },
       { id: "revolver", nombre: "Revolver" },
       { id: "polonia-cruz-1", nombre: "Polonia Cruz I" },
