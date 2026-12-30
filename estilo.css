@@ -64,6 +64,50 @@ main:focus { outline: none; }
 .horizontal { grid-column: span 2; }
 .pendiente { aspect-ratio: 3 / 2; background: var(--hueco); }
 
+/* Editorial: una pantalla por editorial; se avanza en horizontal dentro de cada uno.
+   La tira tiene la proporción de dos verticales 2:3 juntas y entra completa en la ventana. */
+.por-pantalla { scroll-snap-type: y mandatory; }
+.por-pantalla #proyecto { padding-top: 0; padding-bottom: 0; }
+.editorial { height: 100vh; height: 100svh; padding-top: 30px; scroll-snap-align: start; }
+.editorial h2 { margin-bottom: 10px; font-size: 13.3px; font-weight: 700; }
+.marco { position: relative; width: min(100%, (100vh - 96px) * 4 / 3); }
+.tira {
+  display: flex;
+  aspect-ratio: 4 / 3;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.tira::-webkit-scrollbar { display: none; }
+.pantalla { flex: 0 0 100%; display: flex; align-items: flex-start; scroll-snap-align: start; scroll-snap-stop: always; }
+.pantalla img { display: block; flex: 1 1 0; min-width: 0; width: 0; height: auto; background: var(--hueco); }
+.sola { padding-right: 50%; }
+.flecha {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fondo);
+  color: var(--texto);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.flecha[hidden] { display: none; }
+.izquierda { left: 16px; }
+.izquierda svg { transform: scaleX(-1); }
+.derecha { right: 16px; }
+.marco[data-lado="izquierda"] .izquierda, .marco[data-lado="derecha"] .derecha, .flecha:focus-visible { opacity: 1; }
+@media (hover: none) { .flecha { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) { .tira { scroll-behavior: auto; } .flecha { transition: none; } }
+
 /* Mosaico de ingreso */
 .mosaico { display: grid; gap: var(--aire); padding-top: 34px; }
 .fila { display: flex; gap: var(--aire); align-items: flex-start; }
@@ -86,4 +130,12 @@ main:focus { outline: none; }
   #proyecto { padding: 24px 0 48px; }
   #proyecto h1 { font-size: 15px; padding: 0 var(--margen); }
   .mosaico { padding-top: 0; }
+  .por-pantalla { scroll-snap-type: none; }
+  .por-pantalla #proyecto { padding: 0 0 48px; }
+  .editorial { height: auto; padding-top: 24px; }
+  .editorial h2 { font-size: 15px; padding: 0 var(--margen); }
+  .marco { width: 100%; }
+  .flecha { width: 36px; height: 36px; margin-top: -18px; }
+  .izquierda { left: 8px; }
+  .derecha { right: 8px; }
 }
