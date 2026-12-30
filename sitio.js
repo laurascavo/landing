@@ -6,6 +6,7 @@ const EMAIL = "";
   const menu = document.getElementById("menu");
   const vista = document.getElementById("proyecto");
   const proyectos = GRUPOS.flatMap((g) => g.proyectos || [g]);
+  const fotosDe = (p) => FOTOS[p.id] || [];
 
   const crear = (etiqueta, props = {}, ...hijos) => {
     const el = Object.assign(document.createElement(etiqueta), props);
@@ -49,6 +50,8 @@ const EMAIL = "";
 
   const imagen = (p, [archivo, ancho, alto], props) =>
     crear("img", { width: ancho, height: alto, ...props, src: `../photos/${seccion}/${p.id}/${archivo}` });
+  const mini = (p, [archivo, ...medidas], props) =>
+    imagen(p, [archivo.replace(/[^/]+$/, "mini/$&"), ...medidas], props);
 
   // Mosaico de ingreso: todas las fotos de la página mezcladas. El orden cambia en cada visita,
   // pero se mantiene al volver desde un proyecto. Lo que no tiene fotos aporta bloques grises.
@@ -64,8 +67,8 @@ const EMAIL = "";
   const piezas = mezclar(
     proyectos.length
       ? proyectos.flatMap((p, i) =>
-          p.fotos.length
-            ? p.fotos.map((foto) => ({ p, foto, ratio: foto[1] / foto[2] }))
+          fotosDe(p).length
+            ? fotosDe(p).map((foto) => ({ p, foto, ratio: foto[1] / foto[2] }))
             : [{ p, ...gris(2 * i) }, { p, ...gris(2 * i + 1) }]
         )
       : Array.from({ length: 20 }, (_, i) => gris(i))
@@ -74,7 +77,7 @@ const EMAIL = "";
 
   const crearPieza = ({ p, foto, ratio }) => {
     const el = p ? crear("a", { href: `#${p.id}` }) : crear("div");
-    if (foto) el.append(imagen(p, foto, { alt: p.nombre, loading: "lazy" }));
+    if (foto) el.append(mini(p, foto, { alt: p.nombre, loading: "lazy" }));
     else if (p) el.setAttribute("aria-label", p.nombre);
     el.className = foto ? "pieza" : "pieza gris";
     el.style.flexGrow = ratio;
@@ -126,10 +129,23 @@ const EMAIL = "";
       titulo.append(separador, p.tipo);
     }
 
-    const fotos = p.fotos.map((foto, i) =>
-      imagen(p, foto, { alt: `${p.nombre}, photo ${i + 1} of ${p.fotos.length}`, loading: i ? "lazy" : "eager" })
-    );
-    vista.replaceChildren(titulo, ...(fotos.length ? fotos : [crear("div", { className: "pendiente" })]));
+    // Horizontales a todo el ancho y verticales de a dos por fila (ver .fotos en estilo.css).
+    // Cada serie, que es una subcarpeta ("ctl/01.jpg"), arma sus pares por separado.
+    const fotos = fotosDe(p);
+    const series = new Map();
+    fotos.forEach((foto, i) => {
+      const [archivo, ancho, alto] = foto;
+      const serie = archivo.includes("/") ? archivo.split("/")[0] : "";
+      if (!series.has(serie)) series.set(serie, crear("div", { className: "fotos" }));
+      series.get(serie).append(
+        imagen(p, foto, {
+          className: ancho > alto ? "horizontal" : "vertical",
+          alt: `${p.nombre}, photo ${i + 1} of ${fotos.length}`,
+          loading: i < 2 ? "eager" : "lazy",
+        })
+      );
+    });
+    vista.replaceChildren(titulo, ...(fotos.length ? series.values() : [crear("div", { className: "pendiente" })]));
   }
 
   // Al volver al mosaico se retoma el punto donde estaba la página.
